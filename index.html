@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gift Spin</title>
+  <script src="https://telegram.org"></script>
+  <style>
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: sans-serif;
+      background-color: #18222d;
+      color: #ffffff;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 90vh;
+    }
+    .card {
+      background: #222e3c;
+      padding: 25px;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 340px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+    }
+    .gift-box {
+      font-size: 64px;
+      margin: 20px 0;
+      transition: transform 0.5s ease;
+    }
+    button {
+      background: #2ea6ff;
+      color: white;
+      border: none;
+      padding: 15px 30px;
+      font-size: 18px;
+      font-weight: bold;
+      border-radius: 12px;
+      width: 100%;
+      cursor: pointer;
+    }
+    button:active {
+      transform: scale(0.97);
+    }
+    .balance {
+      font-size: 14px;
+      color: #8b9bb4;
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="balance" id="user">Игрок: Загрузка...</div>
+    <h2>🎁 Рулетка NFT-подарков</h2>
+    <div class="gift-box" id="display">❓</div>
+    <p id="status">Нажми кнопку, чтобы испытать удачу</p>
+    <button onclick="spin()">Крутить (100 ⭐)</button>
+  </div>
+
+  <script>
+    const tg = window.Telegram.WebApp;
+    tg.expand(); // Разворачиваем на весь экран
+
+    // Получаем имя пользователя из Telegram
+    const user = tg.initDataUnsafe?.user;
+    if (user) {
+      document.getElementById('user').innerText = `Игрок: ${user.first_name}`;
+    } else {
+      document.getElementById('user').innerText = `Игрок: Тестовый режим`;
+    }
+
+    const gifts = [
+      { icon: '🧸', name: 'Плюшевый мишка (Common)' },
+      { icon: '💎', name: 'NFT Кристалл (Rare)' },
+      { icon: '👑', name: 'Золотая корона (Epic)' },
+      { icon: '🐸', name: 'NFT Пепе (Legendary)' },
+      { icon: '💨', name: 'Пусто, попробуй еще!' }
+    ];
+
+    function spin() {
+      const display = document.getElementById('display');
+      const status = document.getElementById('status');
+      
+      display.style.transform = 'rotate(360deg)';
+      status.innerText = 'Крутим...';
+
+      setTimeout(() => {
+        display.style.transform = 'rotate(0deg)';
+        const win = gifts[Math.floor(Math.random() * gifts.length)];
+        display.innerText = win.icon;
+        status.innerText = `Результат: ${win.name}`;
+        
+        // Вибрация при выигрыше в Telegram
+        if (tg.HapticFeedback) {
+          tg.HapticFeedback.notificationOccurred('success');
+        }
+      }, 600);
+    }
+  </script>
+</body>
+</html>
